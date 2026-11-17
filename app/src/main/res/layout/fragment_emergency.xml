@@ -116,7 +116,7 @@
                     android:layout_height="26dp"
                     android:contentDescription="Telepon"
                     android:src="@drawable/ic_phone"
-                    android:tint="#FFFFFF" />
+                    app:tint="#FFFFFF" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -160,7 +160,7 @@
                     android:layout_height="26dp"
                     android:contentDescription="Ambulans"
                     android:src="@drawable/ic_cross"
-                    android:tint="#FFFFFF" />
+                    app:tint="#FFFFFF" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"

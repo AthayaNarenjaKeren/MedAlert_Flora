@@ -138,204 +138,204 @@
             android:layout_marginEnd="20dp"
             app:columnCount="3">
 
-        <LinearLayout
-            android:id="@+id/cardCall"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:background="@drawable/bg_card"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="12dp"
-            app:layout_columnWeight="1"
-            app:layout_gravity="fill_horizontal">
-
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_pink_circle"
-                android:contentDescription="Telepon\n112"
-                android:padding="9dp"
-                android:src="@drawable/ic_phone" />
-
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/cardCall"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/poppins_bold"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
-                android:text="Telepon\n112"
-                android:textColor="@color/medalert_blue"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:orientation="vertical"
+                android:padding="12dp"
+                app:layout_columnWeight="1"
+                app:layout_gravity="fill_horizontal">
 
-        <LinearLayout
-            android:id="@+id/cardAmbulance"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:background="@drawable/bg_card"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="12dp"
-            app:layout_columnWeight="1"
-            app:layout_gravity="fill_horizontal">
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_pink_circle"
+                    android:contentDescription="Telepon\n112"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_phone" />
 
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_pink_circle"
-                android:contentDescription="Ambulans\n119"
-                android:padding="9dp"
-                android:src="@drawable/ic_cross" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/poppins_bold"
+                    android:gravity="center"
+                    android:text="Telepon\n112"
+                    android:textColor="@color/medalert_blue"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/cardAmbulance"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/poppins_bold"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
-                android:text="Ambulans\n119"
-                android:textColor="@color/medalert_blue"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:orientation="vertical"
+                android:padding="12dp"
+                app:layout_columnWeight="1"
+                app:layout_gravity="fill_horizontal">
 
-        <LinearLayout
-            android:id="@+id/cardFaskes"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:background="@drawable/bg_card"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="12dp"
-            app:layout_columnWeight="1"
-            app:layout_gravity="fill_horizontal">
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_pink_circle"
+                    android:contentDescription="Ambulans\n119"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_cross" />
 
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_teal_circle"
-                android:contentDescription="Faskes\nTerdekat"
-                android:padding="9dp"
-                android:src="@drawable/ic_pin" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/poppins_bold"
+                    android:gravity="center"
+                    android:text="Ambulans\n119"
+                    android:textColor="@color/medalert_blue"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/cardFaskes"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/poppins_bold"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
-                android:text="Faskes\nTerdekat"
-                android:textColor="@color/medalert_blue"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:orientation="vertical"
+                android:padding="12dp"
+                app:layout_columnWeight="1"
+                app:layout_gravity="fill_horizontal">
 
-        <LinearLayout
-            android:id="@+id/cardPolice"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:background="@drawable/bg_card"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="12dp"
-            app:layout_columnWeight="1"
-            app:layout_gravity="fill_horizontal">
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_teal_circle"
+                    android:contentDescription="Faskes\nTerdekat"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_pin" />
 
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_navy_circle"
-                android:contentDescription="Polisi\n110"
-                android:padding="9dp"
-                android:src="@drawable/ic_shield" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/poppins_bold"
+                    android:gravity="center"
+                    android:text="Faskes\nTerdekat"
+                    android:textColor="@color/medalert_blue"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/cardPolice"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/poppins_bold"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
-                android:text="Polisi\n110"
-                android:textColor="@color/medalert_blue"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:orientation="vertical"
+                android:padding="12dp"
+                app:layout_columnWeight="1"
+                app:layout_gravity="fill_horizontal">
 
-        <LinearLayout
-            android:id="@+id/cardFire"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:background="@drawable/bg_card"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="12dp"
-            app:layout_columnWeight="1"
-            app:layout_gravity="fill_horizontal">
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_navy_circle"
+                    android:contentDescription="Polisi\n110"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_shield" />
 
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_pink_circle"
-                android:contentDescription="Pemadam\n113"
-                android:padding="9dp"
-                android:src="@drawable/ic_flame" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/poppins_bold"
+                    android:gravity="center"
+                    android:text="Polisi\n110"
+                    android:textColor="@color/medalert_blue"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/cardFire"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/poppins_bold"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
-                android:text="Pemadam\n113"
-                android:textColor="@color/medalert_blue"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:orientation="vertical"
+                android:padding="12dp"
+                app:layout_columnWeight="1"
+                app:layout_gravity="fill_horizontal">
 
-        <LinearLayout
-            android:id="@+id/cardTips"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="4dp"
-            android:background="@drawable/bg_card"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="12dp"
-            app:layout_columnWeight="1"
-            app:layout_gravity="fill_horizontal">
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_pink_circle"
+                    android:contentDescription="Pemadam\n113"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_flame" />
 
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_teal_circle"
-                android:contentDescription="Tips\nP3K"
-                android:padding="9dp"
-                android:src="@drawable/ic_info"
-                android:tint="@color/medalert_teal" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/poppins_bold"
+                    android:gravity="center"
+                    android:text="Pemadam\n113"
+                    android:textColor="@color/medalert_blue"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/cardTips"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/poppins_bold"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
-                android:text="Tips\nP3K"
-                android:textColor="@color/medalert_blue"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:orientation="vertical"
+                android:padding="12dp"
+                app:layout_columnWeight="1"
+                app:layout_gravity="fill_horizontal">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_teal_circle"
+                    android:contentDescription="Tips\nP3K"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_info"
+                    app:tint="@color/medalert_teal" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/poppins_bold"
+                    android:gravity="center"
+                    android:text="Tips\nP3K"
+                    android:textColor="@color/medalert_blue"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </androidx.gridlayout.widget.GridLayout>
     </LinearLayout>
 </ScrollView>

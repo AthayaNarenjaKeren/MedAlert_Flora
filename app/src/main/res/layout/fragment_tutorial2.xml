@@ -14,7 +14,7 @@
         android:contentDescription="Kartu medis"
         android:padding="40dp"
         android:src="@drawable/ic_nav_card"
-        android:tint="#FFFFFF"
+        app:tint="#FFFFFF"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
