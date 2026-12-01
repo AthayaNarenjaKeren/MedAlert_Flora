@@ -15,6 +15,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.example.medalert_flora.data.AppDatabase
+import com.example.medalert_flora.data.entity.SosHistoryEntity
 import com.example.medalert_flora.fragment.EmergencyContactFragment
 import com.example.medalert_flora.fragment.EmergencyModeFragment
 import com.example.medalert_flora.fragment.HistoryFragment
@@ -26,9 +29,8 @@ import com.example.medalert_flora.fragment.WebViewFragment
 import com.example.medalert_flora.model.DummyData
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import kotlinx.coroutines.launch
+import com.example.medalert_flora.data.api.ContactSync
 
 class MainActivity : AppCompatActivity() {
 
@@ -52,6 +54,9 @@ class MainActivity : AppCompatActivity() {
         toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
         bottomNav = findViewById(R.id.bottom_nav)
+
+        // Ambil kontak dari server (Supabase) saat aplikasi dibuka
+        lifecycleScope.launch { ContactSync.refresh() }
 
         // Tombol Back saat layar penuh (overlay) tampil
         overlayBack = object : OnBackPressedCallback(false) {
@@ -113,20 +118,43 @@ class MainActivity : AppCompatActivity() {
 
     fun openTips() = showOverlay(WebViewFragment(), true, R.color.medalert_bg)
 
+    // ---------- Riwayat SOS disimpan ke Room ----------
+    private fun saveHistory(status: String) {
+        lifecycleScope.launch {
+            AppDatabase.getInstance(this@MainActivity).sosHistoryDao().insert(
+                SosHistoryEntity(
+                    status = status,
+                    recipients = DummyData.contactNames().joinToString(", "),
+                    recipientCount = DummyData.contacts.size
+                )
+            )
+        }
+    }
+
     fun startEmergency() {
-        // catat ke riwayat
-        val now = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id")).format(Date())
-        DummyData.history.add(0, "$now - SOS terkirim ke ${DummyData.contacts.size} kontak")
+        saveHistory("Terkirim")
         showOverlay(EmergencyModeFragment(), false, R.color.medalert_red)
     }
 
-    // ---------- Menu Logout dengan konfirmasi ----------
+    fun cancelSos() {
+        saveHistory("Dibatalkan")
+        closeOverlay()
+    }
+
+    // ---------- Menu toolbar: Tutorial dan Logout ----------
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        menu?.add(Menu.NONE, MENU_TUTORIAL, Menu.NONE, "Tutorial")
+            ?.setIcon(R.drawable.ic_info)
+            ?.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == MENU_TUTORIAL) {
+            startActivity(Intent(this, TutorialActivity::class.java).putExtra("from_menu", true))
+            return true
+        }
         if (item.itemId == R.id.action_logout) {
             MaterialAlertDialogBuilder(this)
                 .setTitle("Keluar")
@@ -143,5 +171,9 @@ class MainActivity : AppCompatActivity() {
             return true
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    companion object {
+        private const val MENU_TUTORIAL = 1001
     }
 }

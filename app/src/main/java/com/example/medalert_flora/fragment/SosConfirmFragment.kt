@@ -33,9 +33,9 @@ class SosConfirmFragment : Fragment(R.layout.fragment_sos_confirm) {
             chipGroup.addView(requireContext().pill(name, "#E8EEF5", "#1B365D"))
         }
 
-        // Tutup / Batalkan -> kembali ke Home
-        view.findViewById<View>(R.id.btnClose).setOnClickListener { main.closeOverlay() }
-        view.findViewById<View>(R.id.btnCancel).setOnClickListener { main.closeOverlay() }
+// Tutup / Batalkan -> catat "Dibatalkan" ke Room, lalu kembali ke Home
+        view.findViewById<View>(R.id.btnClose).setOnClickListener { main.cancelSos() }
+        view.findViewById<View>(R.id.btnCancel).setOnClickListener { main.cancelSos() }
 
         // Kirim sekarang -> langsung ke Emergency Mode
         view.findViewById<View>(R.id.btnSendNow).setOnClickListener {
