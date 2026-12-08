@@ -36,7 +36,10 @@ class SosHistoryAdapter(
         val item = items[position]
 
         holder.status.text = item.status
-        holder.detail.text = "${item.recipients} (${item.recipientCount} kontak)"
+        // Pengiriman WA/SMS dicatat per kontak, jadi jumlah hanya ditampilkan jika lebih dari 1
+        holder.detail.text =
+            if (item.recipientCount > 1) "${item.recipients} (${item.recipientCount} kontak)"
+            else item.recipients
         holder.time.text = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id"))
             .format(Date(item.createdAt))
 

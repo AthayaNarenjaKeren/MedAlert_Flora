@@ -59,7 +59,7 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
     private fun loadContacts(root: View) {
         tvSubtitle.text = "Memuat data..."
         viewLifecycleOwner.lifecycleScope.launch {
-            val result = ContactSync.refresh()
+            val result = ContactSync.refresh(requireContext())
             if (result == null) {
                 tvSubtitle.text = "Gagal memuat data"
                 Snackbar.make(root, "Tidak bisa terhubung ke server. Cek internet, URL, dan kunci API.", Snackbar.LENGTH_LONG).show()

@@ -1,7 +1,6 @@
 package com.example.medalert_flora.fragment
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -13,8 +12,6 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.medalert_flora.R
-import com.example.medalert_flora.model.MedicalProfile
-import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -26,6 +23,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.widget.AdapterView
 import androidx.core.widget.doAfterTextChanged
+import com.example.medalert_flora.model.MedicalProfile
 import com.google.android.material.textfield.TextInputLayout
 
 class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
@@ -54,11 +52,11 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
     private fun bind() {
         val p = MedicalProfile.load(requireContext())
         root.findViewById<TextView>(R.id.tvInitials).text = p.initials
-        root.findViewById<TextView>(R.id.tvName).text = p.name
-        root.findViewById<TextView>(R.id.tvAgeGender).text = "${p.age} tahun · ${p.gender}"
-        root.findViewById<TextView>(R.id.tvBlood).text = p.blood
-        root.findViewById<TextView>(R.id.tvMeds).text = p.meds
-        root.findViewById<TextView>(R.id.tvBpjs).text = "BPJS Kesehatan · ${p.bpjsNumber}"
+        root.findViewById<TextView>(R.id.tvName).text = p.name.ifBlank { "Belum diisi" }
+        root.findViewById<TextView>(R.id.tvAgeGender).text = "${p.ageText} · ${p.gender.ifBlank { "-" }}"
+        root.findViewById<TextView>(R.id.tvBlood).text = p.blood.ifBlank { "-" }
+        root.findViewById<TextView>(R.id.tvMeds).text = p.meds.ifBlank { "-" }
+        root.findViewById<TextView>(R.id.tvBpjs).text = "BPJS Kesehatan · ${p.bpjsNumber.ifBlank { "-" }}"
 
         fillChips(root.findViewById(R.id.chipAllergy), p.allergies, "#FDE7EA", "#E63946")
         fillChips(root.findViewById(R.id.chipCondition),
@@ -95,12 +93,14 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
         val pvAgeGender = v.findViewById<TextView>(R.id.pvAgeGender)
         val pvBlood = v.findViewById<TextView>(R.id.pvBlood)
 
-        val bloods = listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
+        // "Belum tahu" disimpan sebagai string kosong, supaya tidak tertulis golongan darah yang salah
+        val unknownBlood = "Belum tahu"
+        val bloods = listOf(unknownBlood, "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
         spBlood.adapter = ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, bloods)
 
         // Isi data awal
         etName.setText(p.name)
-        etAge.setText(p.age.toString())
+        etAge.setText(if (p.age > 0) p.age.toString() else "")
         rgGender.check(if (p.gender == "Laki-laki") R.id.rbMale else R.id.rbFemale)
         spBlood.setSelection(bloods.indexOf(p.blood).coerceAtLeast(0))
         cbPenisilin.isChecked = "Penisilin" in p.allergies
@@ -119,7 +119,7 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
             pvName.text = name
             val age = etAge.text.toString().ifEmpty { "-" }
             pvAgeGender.text = "$age tahun · ${gender()}"
-            pvBlood.text = spBlood.selectedItem.toString()
+            pvBlood.text = spBlood.selectedItem.toString().let { if (it == unknownBlood) "-" else it }
         }
 
         fun updateAllergyCount() {
@@ -175,10 +175,10 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
                 name = name,
                 age = age!!,
                 gender = gender(),
-                blood = spBlood.selectedItem.toString(),
+                blood = spBlood.selectedItem.toString().let { if (it == unknownBlood) "" else it },
                 allergies = allergies,
                 condition = etCondition.text.toString().trim(),
-                meds = etMeds.text.toString().trim().ifEmpty { p.meds }
+                meds = etMeds.text.toString().trim()
             )
             MedicalProfile.save(ctx, updated)
             bind()

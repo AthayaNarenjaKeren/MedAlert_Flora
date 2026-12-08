@@ -17,7 +17,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.medalert_flora.data.AppDatabase
+import com.example.medalert_flora.data.api.ContactSync
 import com.example.medalert_flora.data.entity.SosHistoryEntity
+import com.example.medalert_flora.databinding.ActivityMainBinding
 import com.example.medalert_flora.fragment.EmergencyContactFragment
 import com.example.medalert_flora.fragment.EmergencyModeFragment
 import com.example.medalert_flora.fragment.HistoryFragment
@@ -26,14 +28,13 @@ import com.example.medalert_flora.fragment.MedicalCardFragment
 import com.example.medalert_flora.fragment.NearbyHealthcareFragment
 import com.example.medalert_flora.fragment.SosConfirmFragment
 import com.example.medalert_flora.fragment.WebViewFragment
-import com.example.medalert_flora.model.DummyData
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
-import com.example.medalert_flora.data.api.ContactSync
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityMainBinding
     private lateinit var rootView: View
     private lateinit var toolbar: Toolbar
     private lateinit var bottomNav: BottomNavigationView
@@ -43,20 +44,27 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
-        rootView = findViewById(R.id.main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        rootView = binding.main
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        toolbar = findViewById(R.id.toolbar)
+        toolbar = binding.toolbar
         setSupportActionBar(toolbar)
-        bottomNav = findViewById(R.id.bottom_nav)
+        bottomNav = binding.bottomNav
 
-        // Ambil kontak dari server (Supabase) saat aplikasi dibuka
-        lifecycleScope.launch { ContactSync.refresh() }
+        // Ambil kontak dari server (Supabase) saat aplikasi dibuka, lalu segarkan angka di Home
+        lifecycleScope.launch {
+            if (ContactSync.refresh(this@MainActivity) != null) {
+                (supportFragmentManager.findFragmentById(R.id.fragment_container) as? HomeFragment)
+                    ?.updateStatus()
+            }
+        }
 
         // Tombol Back saat layar penuh (overlay) tampil
         overlayBack = object : OnBackPressedCallback(false) {
@@ -71,7 +79,17 @@ class MainActivity : AppCompatActivity() {
             showTab(item.itemId)
             true
         }
-        if (savedInstanceState == null) bottomNav.selectedItemId = R.id.nav_home
+        if (savedInstanceState == null) {
+            bottomNav.selectedItemId = R.id.nav_home
+        } else {
+            // Setelah layar diputar, fragment dipulihkan otomatis oleh sistem, tetapi
+            // toolbar, bottom nav, dan aturan tombol Back harus dipasang ulang.
+            when (supportFragmentManager.findFragmentById(R.id.fragment_container)) {
+                is EmergencyModeFragment -> applyOverlayUi(false, R.color.medalert_red)
+                is SosConfirmFragment -> applyOverlayUi(true, R.color.medalert_pink_bg)
+                is NearbyHealthcareFragment, is WebViewFragment -> applyOverlayUi(true, R.color.medalert_bg)
+            }
+        }
     }
 
     // ---------- Tab bottom navigation ----------
@@ -94,14 +112,18 @@ class MainActivity : AppCompatActivity() {
     // ---------- Layar penuh (tanpa toolbar & bottom nav) ----------
     // topColorRes = warna area status bar supaya menyatu dengan layar
     private fun showOverlay(fragment: Fragment, allowBack: Boolean, topColorRes: Int) {
+        applyOverlayUi(allowBack, topColorRes)
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, fragment)
+            .commitAllowingStateLoss()
+    }
+
+    private fun applyOverlayUi(allowBack: Boolean, topColorRes: Int) {
         overlayBackAllowed = allowBack
         overlayBack.isEnabled = true
         rootView.setBackgroundColor(ContextCompat.getColor(this, topColorRes))
         toolbar.visibility = View.GONE
         bottomNav.visibility = View.GONE
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, fragment)
-            .commitAllowingStateLoss()
     }
 
     fun closeOverlay() {
@@ -119,25 +141,29 @@ class MainActivity : AppCompatActivity() {
     fun openTips() = showOverlay(WebViewFragment(), true, R.color.medalert_bg)
 
     // ---------- Riwayat SOS disimpan ke Room ----------
-    private fun saveHistory(status: String) {
+    // Dipanggil dengan lifecycleScope milik Activity supaya penyimpanan tidak ikut
+    // batal saat fragment ditutup.
+    fun saveHistory(status: String, recipients: String, recipientCount: Int) {
         lifecycleScope.launch {
             AppDatabase.getInstance(this@MainActivity).sosHistoryDao().insert(
                 SosHistoryEntity(
                     status = status,
-                    recipients = DummyData.contactNames().joinToString(", "),
-                    recipientCount = DummyData.contacts.size
+                    recipients = recipients,
+                    recipientCount = recipientCount
                 )
             )
         }
     }
 
+    // Masuk Emergency Mode. Riwayat "Terkirim" BELUM dicatat di sini, karena pesan
+    // baru benar-benar dibagikan saat pengguna memilih kontak dan WhatsApp/SMS.
     fun startEmergency() {
-        saveHistory("Terkirim")
         showOverlay(EmergencyModeFragment(), false, R.color.medalert_red)
     }
 
     fun cancelSos() {
-        saveHistory("Dibatalkan")
+        val contacts = ContactSync.cached(this)
+        saveHistory("Dibatalkan", contacts.joinToString(", ") { it.name }.ifEmpty { "-" }, contacts.size)
         closeOverlay()
     }
 
