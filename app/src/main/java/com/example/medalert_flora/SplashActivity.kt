@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.medalert_flora.data.AccountStore
 import com.example.medalert_flora.databinding.ActivitySplashBinding
 
 class SplashActivity : AppCompatActivity() {
@@ -19,12 +20,11 @@ class SplashActivity : AppCompatActivity() {
     private val goNext = Runnable {
         val pref = getSharedPreferences("medalert_pref", MODE_PRIVATE)
         val tutorialSeen = pref.getBoolean("tutorial_seen", false)   // default false
-        val isLogin = pref.getBoolean("isLogin", false)              // default false
 
-        val tujuan = when {
-            !tutorialSeen -> TutorialActivity::class.java   // pertama kali -> Tutorial Screen
-            isLogin -> MainActivity::class.java             // sudah login -> Home
-            else -> LoginActivity::class.java               // belum login -> Login
+        val tujuan = if (!tutorialSeen) {
+            TutorialActivity::class.java                 // pertama kali -> Tutorial Screen
+        } else {
+            AccountStore.nextScreen(this)                // Daftar / Home / Login
         }
         startActivity(Intent(this, tujuan))
         finish()   // tutup Splash supaya tombol Back tidak kembali ke sini

@@ -11,6 +11,7 @@ import android.widget.ArrayAdapter
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import com.example.medalert_flora.AllergyPicker
 import com.example.medalert_flora.R
 import com.example.medalert_flora.databinding.DialogEditMedicalBinding
 import com.example.medalert_flora.databinding.FragmentMedicalCardBinding
@@ -76,16 +77,25 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
         val bloods = listOf(unknownBlood, "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
         d.spBlood.adapter = ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, bloods)
 
+        fun updateAllergyCount(n: Int) {
+            d.tvAllergyCount.text = if (n == 0) "Tidak ada alergi dipilih" else "$n alergi dipilih"
+        }
+
+        // Alergi: pilihan cepat + alergi lain yang diketik sendiri
+        lateinit var allergyPicker: AllergyPicker
+        allergyPicker = AllergyPicker(d.chipAllergy, d.tilAllergyOther, d.etAllergyOther) {
+            updateAllergyCount(allergyPicker.selected().size)
+        }
+
         // Isi data awal
         d.etName.setText(p.name)
         d.etAge.setText(if (p.age > 0) p.age.toString() else "")
         d.rgGender.check(if (p.gender == "Laki-laki") R.id.rbMale else R.id.rbFemale)
         d.spBlood.setSelection(bloods.indexOf(p.blood).coerceAtLeast(0))
-        d.cbPenisilin.isChecked = "Penisilin" in p.allergies
-        d.cbKacang.isChecked = "Kacang" in p.allergies
-        d.cbSeafood.isChecked = "Seafood" in p.allergies
+        allergyPicker.setSelected(p.allergies)
         d.etCondition.setText(p.condition)
         d.etMeds.setText(p.meds)
+        d.etBpjs.setText(p.bpjsNumber)
 
         fun gender() = if (d.rgGender.checkedRadioButtonId == R.id.rbMale) "Laki-laki" else "Perempuan"
 
@@ -100,11 +110,6 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
             d.pvBlood.text = d.spBlood.selectedItem.toString().let { if (it == unknownBlood) "-" else it }
         }
 
-        fun updateAllergyCount() {
-            val n = listOf(d.cbPenisilin, d.cbKacang, d.cbSeafood).count { it.isChecked }
-            d.tvAllergyCount.text = if (n == 0) "Tidak ada alergi dipilih" else "$n alergi dipilih"
-        }
-
         d.etName.doAfterTextChanged { d.tilName.error = null; updatePreview() }
         d.etAge.doAfterTextChanged { d.tilAge.error = null; updatePreview() }
         d.rgGender.setOnCheckedChangeListener { _, _ -> updatePreview() }
@@ -114,11 +119,8 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
-        for (cb in listOf(d.cbPenisilin, d.cbKacang, d.cbSeafood)) {
-            cb.setOnCheckedChangeListener { _, _ -> updateAllergyCount() }
-        }
         updatePreview()
-        updateAllergyCount()
+        updateAllergyCount(allergyPicker.selected().size)
 
         // Dialog putih dengan sudut membulat
         val bg = GradientDrawable()
@@ -139,24 +141,23 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             val name = d.etName.text.toString().trim()
             val age = d.etAge.text.toString().toIntOrNull()
+            val bpjs = d.etBpjs.text.toString().trim()
             var ok = true
             if (name.isEmpty()) { d.tilName.error = "Nama wajib diisi"; ok = false }
             if (age == null || age !in 1..120) { d.tilAge.error = "Masukkan usia 1-120"; ok = false }
+            if (bpjs.isNotEmpty() && bpjs.length != 13) { d.tilBpjs.error = "Nomor BPJS harus 13 digit"; ok = false }
+            else d.tilBpjs.error = null
             if (!ok) return@setOnClickListener   // dialog tetap terbuka
-
-            val allergies = mutableListOf<String>()
-            if (d.cbPenisilin.isChecked) allergies.add("Penisilin")
-            if (d.cbKacang.isChecked) allergies.add("Kacang")
-            if (d.cbSeafood.isChecked) allergies.add("Seafood")
 
             val updated = p.copy(
                 name = name,
                 age = age!!,
                 gender = gender(),
                 blood = d.spBlood.selectedItem.toString().let { if (it == unknownBlood) "" else it },
-                allergies = allergies,
+                allergies = allergyPicker.selected(),
                 condition = d.etCondition.text.toString().trim(),
-                meds = d.etMeds.text.toString().trim()
+                meds = d.etMeds.text.toString().trim(),
+                bpjsNumber = bpjs
             )
             MedicalProfile.save(ctx, updated)
             dialog.dismiss()

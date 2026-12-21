@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.viewpager2.widget.ViewPager2
+import com.example.medalert_flora.data.AccountStore
 import com.example.medalert_flora.databinding.ActivityTutorialBinding
 import com.example.medalert_flora.tutorial.TutorialFragmentAdapter
 
@@ -67,12 +68,10 @@ class TutorialActivity : AppCompatActivity() {
             finish()
             return
         }
-        // dibuka setelah Splash: catat sudah dilihat, lanjut ke Login atau Home
+        // dibuka setelah Splash: catat sudah dilihat, lalu ke Daftar / Home / Login
         val pref = getSharedPreferences("medalert_pref", MODE_PRIVATE)
         pref.edit().putBoolean("tutorial_seen", true).apply()
-        val isLogin = pref.getBoolean("isLogin", false)
-        val target = if (isLogin) MainActivity::class.java else LoginActivity::class.java
-        startActivity(Intent(this, target))
+        startActivity(Intent(this, AccountStore.nextScreen(this)))
         finish()
     }
 }

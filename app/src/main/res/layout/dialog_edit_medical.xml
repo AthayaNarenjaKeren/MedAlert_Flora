@@ -202,38 +202,34 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <!-- Chip alergi dibuat dari kode (AllergyPicker) -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipAllergy"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_marginTop="4dp" />
 
-            <CheckBox
-                android:id="@+id/cbPenisilin"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="@font/inter_regular"
-                android:text="Penisilin"
-                android:textSize="12sp" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilAllergyOther"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="Alergi lain (ketik lalu tekan +)"
+            app:boxStrokeColor="@color/medalert_blue"
+            app:endIconContentDescription="Tambah alergi"
+            app:endIconDrawable="@drawable/ic_cross"
+            app:endIconMode="custom"
+            app:endIconTint="@color/medalert_red">
 
-            <CheckBox
-                android:id="@+id/cbKacang"
-                android:layout_width="0dp"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etAllergyOther"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="@font/inter_regular"
-                android:text="Kacang"
-                android:textSize="12sp" />
-
-            <CheckBox
-                android:id="@+id/cbSeafood"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="@font/inter_regular"
-                android:text="Seafood"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:imeOptions="actionDone"
+                android:inputType="textCapSentences"
+                android:maxLength="30" />
+        </com.google.android.material.textfield.TextInputLayout>
 
         <!-- KONDISI & OBAT -->
         <TextView
@@ -273,6 +269,25 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="text" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilBpjs"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Nomor BPJS (boleh kosong)"
+            app:boxStrokeColor="@color/medalert_blue"
+            app:counterEnabled="true"
+            app:counterMaxLength="13">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etBpjs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="13" />
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 </ScrollView>

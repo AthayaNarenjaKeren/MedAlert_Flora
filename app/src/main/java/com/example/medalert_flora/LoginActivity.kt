@@ -7,15 +7,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.medalert_flora.data.AccountStore
 import com.example.medalert_flora.databinding.ActivityLoginBinding
 
+// Login memakai nomor HP + password dari akun yang didaftarkan di RegisterActivity
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
-
-    // Akun yang dianggap benar (ganti sesuai keinginanmu)
-    private val validUsername = "admin"
-    private val validPassword = "12345"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,32 +26,43 @@ class LoginActivity : AppCompatActivity() {
             insets
         }
 
-        binding.btnlogin.setOnClickListener {
-            val user = binding.edtusername.text.toString().trim()
-            val pass = binding.edtpassword.text.toString()
+        binding.edtPhone.formatPhone4444()
+
+        binding.btnLogin.setOnClickListener {
+            val phone = binding.edtPhone.text.toString().trim()
+            val pass = binding.edtPassword.text.toString()
 
             // 1. Cek kolom kosong
-            if (user.isEmpty() || pass.isEmpty()) {
-                Toast.makeText(this, "Username dan password tidak boleh kosong", Toast.LENGTH_SHORT).show()
+            if (phone.isEmpty() || pass.isEmpty()) {
+                toast("Nomor HP dan password tidak boleh kosong")
                 return@setOnClickListener
             }
 
-            // 2. Cek username dan password dengan akun yang benar
-            if (user == validUsername && pass == validPassword) {
-                // 3. Login berhasil -> simpan isLogin = true di SharedPreferences
-                val pref = getSharedPreferences("medalert_pref", MODE_PRIVATE)
-                pref.edit()
-                    .putBoolean("isLogin", true)
-                    .putString("username", user)
-                    .apply()
+            // 2. Belum ada akun di HP ini -> arahkan ke Daftar
+            if (!AccountStore.isRegistered(this)) {
+                toast("Belum ada akun di HP ini. Silakan daftar dulu.")
+                openRegister()
+                return@setOnClickListener
+            }
 
-                Toast.makeText(this, "Login berhasil", Toast.LENGTH_SHORT).show()
+            // 3. Cocokkan dengan akun yang tersimpan
+            if (AccountStore.checkLogin(this, phone, pass)) {
+                AccountStore.setLoggedIn(this, true)
+                toast("Selamat datang kembali, ${AccountStore.name(this).split(" ").first()}!")
                 startActivity(Intent(this, MainActivity::class.java))
                 finish()   // tutup Login supaya tombol Back tidak kembali ke sini
             } else {
-                // Login gagal
-                Toast.makeText(this, "Username atau password salah", Toast.LENGTH_SHORT).show()
+                toast("Nomor HP atau password salah")
             }
         }
+
+        binding.tvToRegister.setOnClickListener { openRegister() }
     }
+
+    private fun openRegister() {
+        startActivity(Intent(this, RegisterActivity::class.java))
+        finish()
+    }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 }
