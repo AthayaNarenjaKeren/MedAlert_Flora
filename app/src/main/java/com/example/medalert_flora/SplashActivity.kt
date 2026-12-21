@@ -14,6 +14,22 @@ class SplashActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySplashBinding
 
+    // Disimpan supaya bisa dibatalkan jika pengguna keluar sebelum 2 detik
+    private val handler = Handler(Looper.getMainLooper())
+    private val goNext = Runnable {
+        val pref = getSharedPreferences("medalert_pref", MODE_PRIVATE)
+        val tutorialSeen = pref.getBoolean("tutorial_seen", false)   // default false
+        val isLogin = pref.getBoolean("isLogin", false)              // default false
+
+        val tujuan = when {
+            !tutorialSeen -> TutorialActivity::class.java   // pertama kali -> Tutorial Screen
+            isLogin -> MainActivity::class.java             // sudah login -> Home
+            else -> LoginActivity::class.java               // belum login -> Login
+        }
+        startActivity(Intent(this, tujuan))
+        finish()   // tutup Splash supaya tombol Back tidak kembali ke sini
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -26,18 +42,11 @@ class SplashActivity : AppCompatActivity() {
         }
 
         // Tunggu 2 detik, lalu tentukan tujuan
-        Handler(Looper.getMainLooper()).postDelayed({
-            val pref = getSharedPreferences("medalert_pref", MODE_PRIVATE)
-            val tutorialSeen = pref.getBoolean("tutorial_seen", false)   // default false
-            val isLogin = pref.getBoolean("isLogin", false)              // default false
+        handler.postDelayed(goNext, 2000)
+    }
 
-            val tujuan = when {
-                !tutorialSeen -> TutorialActivity::class.java   // pertama kali -> Tutorial Screen
-                isLogin -> MainActivity::class.java             // sudah login -> Home
-                else -> LoginActivity::class.java               // belum login -> Login
-            }
-            startActivity(Intent(this, tujuan))
-            finish()   // tutup Splash supaya tombol Back tidak kembali ke sini
-        }, 2000)
+    override fun onDestroy() {
+        handler.removeCallbacks(goNext)   // batalkan jika Splash ditutup sebelum 2 detik
+        super.onDestroy()
     }
 }

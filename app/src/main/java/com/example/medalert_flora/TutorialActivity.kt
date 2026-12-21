@@ -11,9 +11,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.viewpager2.widget.ViewPager2
 import com.example.medalert_flora.databinding.ActivityTutorialBinding
-import com.example.medalert_flora.tutorial.Tutorial1Fragment
-import com.example.medalert_flora.tutorial.Tutorial2Fragment
-import com.example.medalert_flora.tutorial.Tutorial3Fragment
 import com.example.medalert_flora.tutorial.TutorialFragmentAdapter
 
 // Tutorial Screen: tampil setelah Splash (sekali), atau dibuka lagi lewat ikon Info di toolbar
@@ -28,6 +25,7 @@ class TutorialActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         val fromMenu = intent.getBooleanExtra("from_menu", false)
+        val lastPage = TutorialFragmentAdapter.PAGE_COUNT - 1
 
         // Jaga tombol agar tidak tertutup status bar / navigation bar
         val density = resources.displayMetrics.density
@@ -42,9 +40,8 @@ class TutorialActivity : AppCompatActivity() {
             insets
         }
 
-        // ViewPager2 + adapter (3 fragment)
-        val fragments = listOf(Tutorial1Fragment(), Tutorial2Fragment(), Tutorial3Fragment())
-        binding.viewPager.adapter = TutorialFragmentAdapter(this, fragments)
+        // ViewPager2 + adapter (3 fragment, dibuat oleh adapter)
+        binding.viewPager.adapter = TutorialFragmentAdapter(this)
 
         // DotsIndicator: dipasang SETELAH adapter
         binding.dotIndicator.attachTo(binding.viewPager)
@@ -52,14 +49,14 @@ class TutorialActivity : AppCompatActivity() {
         // Ubah tombol sesuai halaman
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
-                val last = position == fragments.size - 1
+                val last = position == lastPage
                 binding.btnNext.text = if (last) "Mulai" else "Lanjut"
                 binding.btnSkip.visibility = if (last) View.INVISIBLE else View.VISIBLE
             }
         })
 
         binding.btnNext.setOnClickListener {
-            if (binding.viewPager.currentItem < fragments.size - 1) binding.viewPager.currentItem += 1
+            if (binding.viewPager.currentItem < lastPage) binding.viewPager.currentItem += 1
             else finishTutorial(fromMenu)
         }
         binding.btnSkip.setOnClickListener { finishTutorial(fromMenu) }

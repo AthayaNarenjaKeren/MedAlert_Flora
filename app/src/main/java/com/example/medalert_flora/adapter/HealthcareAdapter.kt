@@ -5,45 +5,37 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
-import android.widget.TextView
-import com.example.medalert_flora.R
+import com.example.medalert_flora.databinding.ItemHealthcareBinding
 import com.example.medalert_flora.model.Healthcare
 import com.example.medalert_flora.openRoute
 
-// Custom adapter untuk ListView (BaseAdapter + ViewHolder)
+// Custom adapter untuk ListView (BaseAdapter + ViewHolder pattern memakai ViewBinding)
 class HealthcareAdapter(
     private val context: Context,
     private var items: List<Healthcare>
 ) : BaseAdapter() {
-
-    private class ViewHolder(view: View) {
-        val name: TextView = view.findViewById(R.id.tvName)
-        val distance: TextView = view.findViewById(R.id.tvDistance)
-        val hours: TextView = view.findViewById(R.id.tvHours)
-        val route: TextView = view.findViewById(R.id.btnRoute)
-    }
 
     override fun getCount() = items.size
     override fun getItem(position: Int) = items[position]
     override fun getItemId(position: Int) = position.toLong()
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-        val view: View
-        val holder: ViewHolder
+        val binding: ItemHealthcareBinding
         if (convertView == null) {
-            view = LayoutInflater.from(context).inflate(R.layout.item_healthcare, parent, false)
-            holder = ViewHolder(view)
-            view.tag = holder
+            // Baris baru: buat tampilan dan binding, lalu simpan binding di tag
+            binding = ItemHealthcareBinding.inflate(LayoutInflater.from(context), parent, false)
+            binding.root.tag = binding
         } else {
-            view = convertView
-            holder = view.tag as ViewHolder
+            // Baris bekas (daur ulang): ambil lagi binding yang tersimpan di tag
+            binding = convertView.tag as ItemHealthcareBinding
         }
+
         val item = items[position]
-        holder.name.text = item.name
-        holder.distance.text = item.distance
-        holder.hours.text = " · ${item.hours}"
-        holder.route.setOnClickListener { context.openRoute(item.name) }
-        return view
+        binding.tvName.text = item.name
+        binding.tvDistance.text = item.distance
+        binding.tvHours.text = " · ${item.hours}"
+        binding.btnRoute.setOnClickListener { context.openRoute(item.name) }
+        return binding.root
     }
 
     fun updateData(newItems: List<Healthcare>) {

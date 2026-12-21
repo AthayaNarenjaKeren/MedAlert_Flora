@@ -1,12 +1,10 @@
 package com.example.medalert_flora.adapter
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.example.medalert_flora.R
 import com.example.medalert_flora.data.model.ContactDto
+import com.example.medalert_flora.databinding.ItemContactBinding
 
 // RecyclerView.Adapter untuk daftar kontak yang datanya dari REST API
 class ContactRecyclerAdapter(
@@ -15,23 +13,23 @@ class ContactRecyclerAdapter(
     private val onLongClick: (ContactDto) -> Unit
 ) : RecyclerView.Adapter<ContactRecyclerAdapter.ViewHolder>() {
 
-    class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val avatar: TextView = view.findViewById(R.id.tvAvatar)
-        val name: TextView = view.findViewById(R.id.tvName)
-        val number: TextView = view.findViewById(R.id.tvNumber)
-    }
+    // ViewHolder cukup menyimpan binding satu baris (item_contact.xml)
+    class ViewHolder(val binding: ItemContactBinding) :
+        RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_contact, parent, false)
-        return ViewHolder(view)
+        val binding = ItemContactBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
+        return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = data[position]
-        holder.avatar.text = item.name.trim().firstOrNull()?.uppercase() ?: "?"
-        holder.name.text = item.name
-        holder.number.text = "${item.phone} · ${item.relationship}" + if (item.isPrimary) " · Utama" else ""
+        holder.binding.tvAvatar.text = item.name.trim().firstOrNull()?.uppercase() ?: "?"
+        holder.binding.tvName.text = item.name
+        holder.binding.tvNumber.text =
+            "${item.phone} · ${item.relationship}" + if (item.isPrimary) " · Utama" else ""
 
         holder.itemView.setOnClickListener { onClick(item) }
         holder.itemView.setOnLongClickListener {
