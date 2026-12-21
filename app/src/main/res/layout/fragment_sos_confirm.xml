@@ -41,7 +41,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="20dp"
             android:fontFamily="@font/poppins_bold"
-            android:text="Kirim SOS dalam"
+            android:text="Mode darurat dalam"
             android:textColor="@color/medalert_blue"
             android:textSize="26sp" />
 
@@ -134,7 +134,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:fontFamily="@font/poppins_bold"
-                    android:text="Pesan darurat dikirim ke:"
+                    android:text="Kontak darurat kamu:"
                     android:textColor="@color/medalert_blue"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -148,7 +148,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/inter_regular"
-                android:text="Berisi lokasi GPS dan tautan Medical Card"
+                android:text="Di layar berikutnya, kirim lokasi GPS dan info medis lewat WhatsApp atau SMS"
                 android:textColor="@color/medalert_gray"
                 android:textSize="12sp" />
         </LinearLayout>

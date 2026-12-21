@@ -83,7 +83,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:fontFamily="@font/poppins_bold"
-                    android:text="Lokasi terkirim ke 3 kontak"
+                    android:text="Belum ada info darurat yang dibagikan"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp" />
             </LinearLayout>
