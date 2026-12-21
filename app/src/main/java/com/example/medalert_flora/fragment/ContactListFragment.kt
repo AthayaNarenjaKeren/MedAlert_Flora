@@ -2,11 +2,9 @@ package com.example.medalert_flora.fragment
 
 import android.os.Bundle
 import android.view.View
-import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.medalert_flora.R
 import com.example.medalert_flora.adapter.ContactRecyclerAdapter
 import com.example.medalert_flora.data.api.ApiClient
@@ -14,55 +12,52 @@ import com.example.medalert_flora.data.api.ContactSync
 import com.example.medalert_flora.data.model.ContactDto
 import com.example.medalert_flora.data.model.NewContactDto
 import com.example.medalert_flora.data.model.UpdateContactDto
+import com.example.medalert_flora.databinding.DialogAddContactBinding
+import com.example.medalert_flora.databinding.FragmentContactListBinding
 import com.example.medalert_flora.dial
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
 
 // Tab 1: kontak darurat. Data dibaca (GET), ditambah (POST), diedit (PATCH), dan dihapus (DELETE)
 // lewat REST API Supabase
 class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
 
+    private var _binding: FragmentContactListBinding? = null
+    private val binding get() = _binding!!
+
     private lateinit var adapter: ContactRecyclerAdapter
-    private lateinit var tvSubtitle: TextView
-    private lateinit var tvEmpty: TextView
     private val contacts = mutableListOf<ContactDto>()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        val rv = view.findViewById<RecyclerView>(R.id.rvContacts)
-        val fab = view.findViewById<FloatingActionButton>(R.id.fabAdd)
-        tvSubtitle = view.findViewById(R.id.tvSubtitle)
-        tvEmpty = view.findViewById(R.id.tvEmpty)
+        _binding = FragmentContactListBinding.bind(view)
 
         adapter = ContactRecyclerAdapter(
             contacts,
             onClick = { item ->
                 val number = item.phone.filter { it.isDigit() || it == '+' }
-                if (number.isEmpty()) Snackbar.make(view, "Nomor belum diisi", Snackbar.LENGTH_SHORT).show()
+                if (number.isEmpty()) snack("Nomor belum diisi")
                 else requireContext().dial(number)
             },
-            onLongClick = { item -> showOptions(view, item) }
+            onLongClick = { item -> showOptions(item) }
         )
-        rv.layoutManager = LinearLayoutManager(requireContext())
-        rv.adapter = adapter
+        binding.rvContacts.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvContacts.adapter = adapter
 
-        fab.setOnClickListener { showContactDialog(view, null) }
+        binding.fabAdd.setOnClickListener { showContactDialog(null) }
 
-        loadContacts(view)
+        loadContacts()
     }
 
     // GET: ambil semua kontak dari server
-    private fun loadContacts(root: View) {
-        tvSubtitle.text = "Memuat data..."
+    private fun loadContacts() {
+        binding.tvSubtitle.text = "Memuat data..."
         viewLifecycleOwner.lifecycleScope.launch {
             val result = ContactSync.refresh(requireContext())
             if (result == null) {
-                tvSubtitle.text = "Gagal memuat data"
-                Snackbar.make(root, "Tidak bisa terhubung ke server. Cek internet, URL, dan kunci API.", Snackbar.LENGTH_LONG).show()
+                binding.tvSubtitle.text = "Gagal memuat data"
+                snack("Tidak bisa terhubung ke server. Cek internet, URL, dan kunci API.", Snackbar.LENGTH_LONG)
                 return@launch
             }
             contacts.clear()
@@ -73,39 +68,46 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
     }
 
     private fun refreshInfo() {
-        tvSubtitle.text = "${contacts.size} kontak akan dihubungi saat SOS"
-        tvEmpty.visibility = if (contacts.isEmpty()) View.VISIBLE else View.GONE
+        binding.tvSubtitle.text = "${contacts.size} kontak akan dihubungi saat SOS"
+        binding.tvEmpty.visibility = if (contacts.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    // Snackbar singkat. Tidak tampil apa-apa jika tampilan sudah ditutup.
+    private fun snack(msg: String, length: Int = Snackbar.LENGTH_SHORT) {
+        val b = _binding ?: return
+        Snackbar.make(b.root, msg, length).show()
     }
 
     // Tekan lama: pilih Edit atau Hapus
-    private fun showOptions(root: View, item: ContactDto) {
+    private fun showOptions(item: ContactDto) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(item.name)
             .setItems(arrayOf("Edit", "Hapus")) { _, which ->
-                if (which == 0) showContactDialog(root, item) else confirmDelete(root, item)
+                if (which == 0) showContactDialog(item) else confirmDelete(item)
             }
             .show()
     }
 
     // DELETE: hapus satu kontak berdasarkan id
-    private fun confirmDelete(root: View, item: ContactDto) {
+    private fun confirmDelete(item: ContactDto) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Hapus kontak?")
             .setMessage("${item.name} - ${item.phone}")
             .setPositiveButton("Hapus") { _, _ ->
+                if (_binding == null) return@setPositiveButton   // tampilan sudah ditutup
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
                         val response = ApiClient.api.deleteContact("eq.${item.id}")
                         if (response.isSuccessful) {
-                            loadContacts(root)
-                            Snackbar.make(root, "Kontak dihapus", Snackbar.LENGTH_LONG)
-                                .setAction("Batalkan") { restore(root, item) }
+                            loadContacts()
+                            Snackbar.make(binding.root, "Kontak dihapus", Snackbar.LENGTH_LONG)
+                                .setAction("Batalkan") { restore(item) }
                                 .show()
                         } else {
-                            Snackbar.make(root, "Gagal menghapus (kode ${response.code()})", Snackbar.LENGTH_LONG).show()
+                            snack("Gagal menghapus (kode ${response.code()})", Snackbar.LENGTH_LONG)
                         }
                     } catch (e: Exception) {
-                        Snackbar.make(root, "Gagal terhubung ke server", Snackbar.LENGTH_LONG).show()
+                        snack("Gagal terhubung ke server", Snackbar.LENGTH_LONG)
                     }
                 }
             }
@@ -114,43 +116,43 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
     }
 
     // POST ulang kontak yang baru dihapus (tombol Batalkan)
-    private fun restore(root: View, item: ContactDto) {
+    private fun restore(item: ContactDto) {
+        if (_binding == null) return
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 ApiClient.api.addContact(
                     NewContactDto(item.name, item.phone, item.relationship, item.isPrimary)
                 )
-                loadContacts(root)
+                loadContacts()
             } catch (e: Exception) {
-                Snackbar.make(root, "Gagal mengembalikan kontak", Snackbar.LENGTH_SHORT).show()
+                snack("Gagal mengembalikan kontak")
             }
         }
     }
 
     // Dialog tambah (existing == null) atau edit (existing != null)
-    private fun showContactDialog(root: View, existing: ContactDto?) {
-        val v = layoutInflater.inflate(R.layout.dialog_add_contact, null)
-        val etName = v.findViewById<TextInputEditText>(R.id.etContactName)
-        val etPhone = v.findViewById<TextInputEditText>(R.id.etContactPhone)
-        val etRelation = v.findViewById<TextInputEditText>(R.id.etContactRelation)
+    private fun showContactDialog(existing: ContactDto?) {
+        // Binding untuk layout dialog: pakai inflate, karena view-nya belum ada
+        val dialogBinding = DialogAddContactBinding.inflate(layoutInflater)
 
         if (existing != null) {
-            etName.setText(existing.name)
-            etPhone.setText(existing.phone)
-            etRelation.setText(existing.relationship)
+            dialogBinding.etContactName.setText(existing.name)
+            dialogBinding.etContactPhone.setText(existing.phone)
+            dialogBinding.etContactRelation.setText(existing.relationship)
         }
 
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(if (existing == null) "Tambah Kontak Darurat" else "Edit Kontak")
-            .setView(v)
+            .setView(dialogBinding.root)
             .setPositiveButton("Simpan") { _, _ ->
-                val name = etName.text.toString().trim()
-                val phone = etPhone.text.toString().trim()
-                val relation = etRelation.text.toString().trim().ifEmpty { "Keluarga" }
+                val name = dialogBinding.etContactName.text.toString().trim()
+                val phone = dialogBinding.etContactPhone.text.toString().trim()
+                val relation = dialogBinding.etContactRelation.text.toString().trim().ifEmpty { "Keluarga" }
                 if (name.isEmpty() || phone.isEmpty()) {
-                    Snackbar.make(root, "Nama dan nomor HP wajib diisi", Snackbar.LENGTH_SHORT).show()
+                    snack("Nama dan nomor HP wajib diisi")
                     return@setPositiveButton
                 }
+                if (_binding == null) return@setPositiveButton   // tampilan sudah ditutup
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
                         if (existing == null) {
@@ -162,18 +164,19 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
                                 "eq.${existing.id}", UpdateContactDto(name, phone, relation)
                             )
                         }
-                        loadContacts(root)
-                        Snackbar.make(
-                            root,
-                            if (existing == null) "Kontak ditambahkan" else "Kontak diperbarui",
-                            Snackbar.LENGTH_SHORT
-                        ).show()
+                        loadContacts()
+                        snack(if (existing == null) "Kontak ditambahkan" else "Kontak diperbarui")
                     } catch (e: Exception) {
-                        Snackbar.make(root, "Gagal menyimpan kontak", Snackbar.LENGTH_LONG).show()
+                        snack("Gagal menyimpan kontak", Snackbar.LENGTH_LONG)
                     }
                 }
             }
             .setNegativeButton("Batal", null)
             .show()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

@@ -13,7 +13,6 @@ import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -26,6 +25,7 @@ import com.example.medalert_flora.data.api.ApiClient
 import com.example.medalert_flora.data.api.ContactSync
 import com.example.medalert_flora.data.model.ContactDto
 import com.example.medalert_flora.data.model.FacilityDto
+import com.example.medalert_flora.databinding.FragmentEmergencyBinding
 import com.example.medalert_flora.dial
 import com.example.medalert_flora.model.MedicalProfile
 import com.example.medalert_flora.openRoute
@@ -38,6 +38,9 @@ import java.util.Locale
 // Emergency Mode + FITUR TAMBAHAN: membagikan info darurat (profil medis + lokasi GPS)
 // ke kontak darurat lewat WhatsApp, SMS, atau aplikasi lain.
 class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
+
+    private var _binding: FragmentEmergencyBinding? = null
+    private val binding get() = _binding!!
 
     companion object {
         private const val CHANNEL_WHATSAPP = 0
@@ -85,6 +88,7 @@ class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        _binding = FragmentEmergencyBinding.bind(view)
 
         // Pulihkan daftar penerima jika layar baru diputar
         savedInstanceState?.getStringArrayList(KEY_SENT_TO)?.let {
@@ -96,29 +100,28 @@ class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
         val time = SimpleDateFormat("HH:mm", Locale("id")).format(Date())
 
         // Status awal Emergency Mode
-        view.findViewById<TextView>(R.id.tvTime).text = "Mode darurat aktif pukul $time"
+        binding.tvTime.text = "Mode darurat aktif pukul $time"
         updateSentStatus(null)
 
         // Informasi medis untuk penolong
-        view.findViewById<TextView>(R.id.tvBloodBadge).text = p.blood.ifBlank { "-" }
-        view.findViewById<TextView>(R.id.tvInfoName).text = p.name.ifBlank { "Belum diisi" }
-        view.findViewById<TextView>(R.id.tvInfoAllergy).text =
+        binding.tvBloodBadge.text = p.blood.ifBlank { "-" }
+        binding.tvInfoName.text = p.name.ifBlank { "Belum diisi" }
+        binding.tvInfoAllergy.text =
             if (p.allergies.isEmpty()) "-" else p.allergies.joinToString(", ")
-        view.findViewById<TextView>(R.id.tvInfoCondition).text = p.condition.ifBlank { "-" }
-        view.findViewById<TextView>(R.id.tvInfoMeds).text =
-            p.meds.substringBefore(" (").ifBlank { "-" }
-        view.findViewById<TextView>(R.id.tvInfoBpjs).text = "BPJS ${p.bpjsNumber.ifBlank { "-" }}"
+        binding.tvInfoCondition.text = p.condition.ifBlank { "-" }
+        binding.tvInfoMeds.text = p.meds.substringBefore(" (").ifBlank { "-" }
+        binding.tvInfoBpjs.text = "BPJS ${p.bpjsNumber.ifBlank { "-" }}"
 
         // Memuat data
         loadEmergencyContacts()
-        loadNearbyFacility(view)
+        loadNearbyFacility()
 
         // Tombol telepon darurat
-        view.findViewById<View>(R.id.btnCall).setOnClickListener { requireContext().dial("112") }
-        view.findViewById<View>(R.id.btnAmbulance).setOnClickListener { requireContext().dial("119") }
+        binding.btnCall.setOnClickListener { requireContext().dial("112") }
+        binding.btnAmbulance.setOnClickListener { requireContext().dial("119") }
 
         // Tombol rute fasilitas kesehatan
-        view.findViewById<View>(R.id.btnRoute).apply {
+        binding.btnRoute.apply {
             isEnabled = false
             setOnClickListener {
                 val facility = selectedFacility
@@ -132,10 +135,10 @@ class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
         }
 
         // FITUR TAMBAHAN: bagikan info darurat
-        view.findViewById<View>(R.id.btnShare).setOnClickListener { chooseContact() }
+        binding.btnShare.setOnClickListener { chooseContact() }
 
         // Akhiri mode darurat
-        view.findViewById<View>(R.id.btnEnd).setOnClickListener {
+        binding.btnEnd.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Akhiri Darurat")
                 .setMessage("Apakah bantuan sudah datang?")
@@ -294,7 +297,8 @@ class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
 
     // Menampilkan siapa saja yang sudah dikirimi info darurat
     private fun updateSentStatus(note: String?) {
-        val tv = view?.findViewById<TextView>(R.id.tvLocationSent) ?: return
+        // _binding: fungsi ini juga dipanggil dari callback GPS yang bisa datang terlambat
+        val tv = _binding?.tvLocationSent ?: return
         val base = if (sentTo.isEmpty()) "Belum ada info darurat yang dibagikan"
         else "Info dibagikan ke: ${sentTo.joinToString(", ")}"
         tv.text = if (note == null) base else "$base · $note"
@@ -304,11 +308,11 @@ class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
     // 5. FASILITAS KESEHATAN DARI SUPABASE
     // ==========================================
 
-    private fun loadNearbyFacility(root: View) {
-        val tvName = root.findViewById<TextView>(R.id.tvNearName)
-        val tvDistance = root.findViewById<TextView>(R.id.tvNearDistance)
-        val tvHours = root.findViewById<TextView>(R.id.tvNearHours)
-        val btnRoute = root.findViewById<View>(R.id.btnRoute)
+    private fun loadNearbyFacility() {
+        val tvName = binding.tvNearName
+        val tvDistance = binding.tvNearDistance
+        val tvHours = binding.tvNearHours
+        val btnRoute = binding.btnRoute
 
         tvName.text = "Memuat fasilitas kesehatan..."
         tvDistance.text = ""
@@ -468,5 +472,6 @@ class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
         isSending = false
         mainHandler.removeCallbacksAndMessages(null)
         selectedFacility = null
+        _binding = null   // paling akhir: setelah GPS dan timer dihentikan
     }
 }
