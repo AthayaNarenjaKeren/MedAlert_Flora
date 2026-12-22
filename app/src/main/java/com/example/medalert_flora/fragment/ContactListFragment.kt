@@ -7,6 +7,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.medalert_flora.R
 import com.example.medalert_flora.adapter.ContactRecyclerAdapter
+import com.example.medalert_flora.data.AccountStore
 import com.example.medalert_flora.data.api.ApiClient
 import com.example.medalert_flora.data.api.ContactSync
 import com.example.medalert_flora.data.model.ContactDto
@@ -15,12 +16,14 @@ import com.example.medalert_flora.data.model.UpdateContactDto
 import com.example.medalert_flora.databinding.DialogAddContactBinding
 import com.example.medalert_flora.databinding.FragmentContactListBinding
 import com.example.medalert_flora.dial
+import com.example.medalert_flora.formatPhone4444
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
-// Tab 1: kontak darurat. Data dibaca (GET), ditambah (POST), diedit (PATCH), dan dihapus (DELETE)
-// lewat REST API Supabase
+// Tab 1: kontak darurat MILIK AKUN YANG SEDANG LOGIN.
+// Data dibaca (GET), ditambah (POST), diedit (PATCH), dan dihapus (DELETE) lewat REST API Supabase.
+// Setiap permintaan menyertakan owner_phone, sehingga tiap akun hanya melihat kontaknya sendiri.
 class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
 
     private var _binding: FragmentContactListBinding? = null
@@ -50,7 +53,10 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
         loadContacts()
     }
 
-    // GET: ambil semua kontak dari server
+    // Nomor HP akun yang sedang login, dalam bentuk filter Supabase ("eq.62812...")
+    private fun owner() = AccountStore.ownerFilter(requireContext())
+
+    // GET: ambil kontak milik akun ini dari server
     private fun loadContacts() {
         binding.tvSubtitle.text = "Memuat data..."
         viewLifecycleOwner.lifecycleScope.launch {
@@ -88,7 +94,7 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
             .show()
     }
 
-    // DELETE: hapus satu kontak berdasarkan id
+    // DELETE: hapus satu kontak berdasarkan id (dan hanya jika milik akun ini)
     private fun confirmDelete(item: ContactDto) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Hapus kontak?")
@@ -97,7 +103,7 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
                 if (_binding == null) return@setPositiveButton   // tampilan sudah ditutup
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
-                        val response = ApiClient.api.deleteContact("eq.${item.id}")
+                        val response = ApiClient.api.deleteContact("eq.${item.id}", owner())
                         if (response.isSuccessful) {
                             loadContacts()
                             Snackbar.make(binding.root, "Kontak dihapus", Snackbar.LENGTH_LONG)
@@ -121,7 +127,13 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 ApiClient.api.addContact(
-                    NewContactDto(item.name, item.phone, item.relationship, item.isPrimary)
+                    NewContactDto(
+                        name = item.name,
+                        phone = item.phone,
+                        relationship = item.relationship,
+                        ownerPhone = AccountStore.phone(requireContext()),
+                        isPrimary = item.isPrimary
+                    )
                 )
                 loadContacts()
             } catch (e: Exception) {
@@ -134,6 +146,7 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
     private fun showContactDialog(existing: ContactDto?) {
         // Binding untuk layout dialog: pakai inflate, karena view-nya belum ada
         val dialogBinding = DialogAddContactBinding.inflate(layoutInflater)
+        dialogBinding.etContactPhone.formatPhone4444()
 
         if (existing != null) {
             dialogBinding.etContactName.setText(existing.name)
@@ -152,16 +165,27 @@ class ContactListFragment : Fragment(R.layout.fragment_contact_list) {
                     snack("Nama dan nomor HP wajib diisi")
                     return@setPositiveButton
                 }
+                if (!AccountStore.isValidPhone(phone)) {
+                    snack("Nomor HP tidak valid")
+                    return@setPositiveButton
+                }
                 if (_binding == null) return@setPositiveButton   // tampilan sudah ditutup
                 viewLifecycleOwner.lifecycleScope.launch {
                     try {
                         if (existing == null) {
-                            // POST: tambah baris baru
-                            ApiClient.api.addContact(NewContactDto(name, phone, relation))
+                            // POST: tambah baris baru atas nama akun ini
+                            ApiClient.api.addContact(
+                                NewContactDto(
+                                    name = name,
+                                    phone = phone,
+                                    relationship = relation,
+                                    ownerPhone = AccountStore.phone(requireContext())
+                                )
+                            )
                         } else {
-                            // PATCH: ubah baris dengan id tertentu
+                            // PATCH: ubah baris dengan id tertentu (milik akun ini)
                             ApiClient.api.updateContact(
-                                "eq.${existing.id}", UpdateContactDto(name, phone, relation)
+                                "eq.${existing.id}", owner(), UpdateContactDto(name, phone, relation)
                             )
                         }
                         loadContacts()

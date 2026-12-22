@@ -1,6 +1,7 @@
 package com.example.medalert_flora.data.api
 
 import android.content.Context
+import com.example.medalert_flora.data.AccountStore
 import com.example.medalert_flora.data.model.ContactDto
 import com.google.gson.Gson
 
@@ -24,11 +25,13 @@ object ContactSync {
         }
     }
 
-    // Ambil dari server lalu perbarui cache. null = gagal (offline, kunci salah, dll.)
+    // Ambil kontak MILIK AKUN INI dari server lalu perbarui cache.
+    // null = gagal (offline, kunci salah, dll.)
     suspend fun refresh(context: Context): List<ContactDto>? {
         val appContext = context.applicationContext
+        if (AccountStore.phone(appContext).isBlank()) return emptyList()   // belum punya akun
         return try {
-            val list = ApiClient.api.getContacts()
+            val list = ApiClient.api.getContacts(ownerFilter = AccountStore.ownerFilter(appContext))
             appContext.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
                 .putString(KEY_CACHE, gson.toJson(list))
                 .apply()
@@ -36,5 +39,10 @@ object ContactSync {
         } catch (e: Exception) {
             null
         }
+    }
+
+    // Hapus cache (dipakai saat akun baru dibuat, supaya kontak akun lama tidak ikut tampil)
+    fun clear(context: Context) {
+        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().remove(KEY_CACHE).apply()
     }
 }

@@ -215,14 +215,14 @@ class RegisterActivity : AppCompatActivity() {
             name = binding.etContactName.text.toString().trim(),
             phone = binding.etContactPhone.text.toString().trim(),
             relationship = binding.etContactRelation.text.toString().trim().ifEmpty { "Keluarga" },
+            ownerPhone = AccountStore.normalizePhone(binding.etRegPhone.text.toString()),
             isPrimary = true
         )
         setLoading(true)
         lifecycleScope.launch {
             try {
                 ApiClient.api.addContact(contact)
-                ContactSync.refresh(this@RegisterActivity)   // perbarui cache untuk SOS offline
-                finishRegistration()
+                finishRegistration()   // cache kontak diambil ulang otomatis oleh MainActivity
             } catch (e: Exception) {
                 setLoading(false)
                 MaterialAlertDialogBuilder(this@RegisterActivity)
@@ -258,6 +258,7 @@ class RegisterActivity : AppCompatActivity() {
                 bpjsNumber = binding.etBpjs.text.toString().trim()
             )
         )
+        ContactSync.clear(this)   // buang cache kontak milik akun sebelumnya (jika ada)
         AccountStore.register(
             this,
             name = name,

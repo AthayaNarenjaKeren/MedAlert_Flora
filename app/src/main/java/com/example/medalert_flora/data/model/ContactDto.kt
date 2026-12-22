@@ -17,6 +17,7 @@ data class NewContactDto(
     val name: String,
     val phone: String,
     val relationship: String,
+    @SerializedName("owner_phone") val ownerPhone: String,   // nomor HP akun pemilik kontak
     @SerializedName("is_primary") val isPrimary: Boolean = false
 )
 

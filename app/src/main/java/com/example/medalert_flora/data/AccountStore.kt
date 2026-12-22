@@ -49,6 +49,12 @@ object AccountStore {
 
     fun name(ctx: Context): String = pref(ctx).getString(KEY_NAME, "").orEmpty()
 
+    // Nomor HP akun (format 628...), kosong jika belum daftar
+    fun phone(ctx: Context): String = pref(ctx).getString(KEY_PHONE, "").orEmpty()
+
+    // Filter Supabase untuk kolom owner_phone, mis. "eq.6281234567890"
+    fun ownerFilter(ctx: Context): String = "eq.${phone(ctx)}"
+
     // Menyimpan akun baru (dipanggil sekali di akhir pendaftaran), lalu langsung login
     fun register(ctx: Context, name: String, phone: String, password: String) {
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }.toHex()
