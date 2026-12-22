@@ -48,6 +48,7 @@ class LoginActivity : AppCompatActivity() {
             // 3. Cocokkan dengan akun yang tersimpan
             if (AccountStore.checkLogin(this, phone, pass)) {
                 AccountStore.setLoggedIn(this, true)
+                LockScreenCard.refresh(this)   // tampilkan lagi kartu medis setelah login
                 toast("Selamat datang kembali, ${AccountStore.name(this).split(" ").first()}!")
                 startActivity(Intent(this, MainActivity::class.java))
                 finish()   // tutup Login supaya tombol Back tidak kembali ke sini

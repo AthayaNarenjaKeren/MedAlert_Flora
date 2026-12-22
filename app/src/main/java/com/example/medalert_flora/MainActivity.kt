@@ -58,11 +58,15 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         bottomNav = binding.bottomNav
 
+        // Kartu medis di layar kunci: pasang lagi setiap aplikasi dibuka (mis. setelah HP restart)
+        LockScreenCard.refresh(this)
+
         // Ambil kontak dari server (Supabase) saat aplikasi dibuka, lalu segarkan angka di Home
         lifecycleScope.launch {
             if (ContactSync.refresh(this@MainActivity) != null) {
                 (supportFragmentManager.findFragmentById(R.id.fragment_container) as? HomeFragment)
                     ?.updateStatus()
+                LockScreenCard.refresh(this@MainActivity)   // kontak darurat di kartu ikut terbaru
             }
         }
 
@@ -188,6 +192,7 @@ class MainActivity : AppCompatActivity() {
                 .setPositiveButton("Ya") { _, _ ->
                     val pref = getSharedPreferences("medalert_pref", MODE_PRIVATE)
                     pref.edit().putBoolean("isLogin", false).apply()
+                    LockScreenCard.hide(this)   // kartu medis tidak tampil setelah logout
                     val intent = Intent(this, LoginActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)

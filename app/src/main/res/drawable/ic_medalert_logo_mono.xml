@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo MedAlert versi satu warna (monochrome) untuk ikon bertema dan ikon notifikasi:
+     perisai polos dengan tanda silang berlubang di tengah (fillType evenOdd).
+     Warnanya diatur oleh sistem; yang dipakai hanya bentuknya. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="82dp"
+    android:height="115dp"
+    android:viewportWidth="164"
+    android:viewportHeight="230">
+    <group android:translateX="-18" android:translateY="-8">
+        <path
+            android:fillColor="#FF000000"
+            android:fillType="evenOdd"
+            android:pathData="M100,8 L182,40 V120 C182,180 142,216 100,238 C58,216 18,180 18,120 V40 Z M83,70 V98 H55 V132 H83 V160 H117 V132 H145 V98 H117 V70 Z" />
+    </group>
+</vector>

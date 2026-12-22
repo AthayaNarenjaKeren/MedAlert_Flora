@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MedAlert_Flora</string>
+    <string name="app_name">MedAlert</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

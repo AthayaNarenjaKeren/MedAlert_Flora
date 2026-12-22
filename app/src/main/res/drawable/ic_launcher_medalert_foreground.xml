@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lapisan depan ikon aplikasi: logo perisai MedAlert di tengah kanvas 108dp.
+     Jarak kiri-kanan lebih besar dari atas-bawah supaya logo (rasio 164:230) tidak gepeng,
+     dan logo tetap berada di dalam "zona aman" 66dp sehingga tidak terpotong oleh bentuk ikon HP. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_medalert_logo"
+    android:insetLeft="35dp"
+    android:insetRight="35dp"
+    android:insetTop="27dp"
+    android:insetBottom="27dp" />

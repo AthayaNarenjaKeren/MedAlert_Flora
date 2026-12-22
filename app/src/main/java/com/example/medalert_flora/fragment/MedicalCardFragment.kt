@@ -1,6 +1,6 @@
 package com.example.medalert_flora.fragment
 
-import android.content.Context
+import android.Manifest
 import android.content.DialogInterface
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -11,7 +11,9 @@ import android.widget.ArrayAdapter
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.activity.result.contract.ActivityResultContracts
 import com.example.medalert_flora.AllergyPicker
+import com.example.medalert_flora.LockScreenCard
 import com.example.medalert_flora.R
 import com.example.medalert_flora.databinding.DialogEditMedicalBinding
 import com.example.medalert_flora.databinding.FragmentMedicalCardBinding
@@ -26,6 +28,19 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
     private var _binding: FragmentMedicalCardBinding? = null
     private val binding get() = _binding!!
 
+    // Izin notifikasi (Android 13+), diminta saat switch layar kunci dinyalakan
+    private val notifPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val b = _binding ?: return@registerForActivityResult
+        if (granted) {
+            enableLockScreen(true)
+        } else {
+            setSwitchSilently(false)
+            Snackbar.make(b.root, "Izin notifikasi ditolak, kartu tidak bisa tampil di layar kunci", Snackbar.LENGTH_LONG).show()
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMedicalCardBinding.bind(view)
@@ -33,14 +48,42 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
 
         binding.btnEdit.setOnClickListener { showEditDialog() }
 
-        // Switch "Tampilkan di layar kunci" (disimpan di SharedPreferences)
-        val pref = requireContext().getSharedPreferences("medalert_pref", Context.MODE_PRIVATE)
-        binding.switchLock.isChecked = pref.getBoolean("lock_screen", true)
+        // Switch "Tampilkan di layar kunci": kartu medis tampil sebagai notifikasi publik.
+        // isSaveEnabled = false: posisinya selalu dibaca dari pengaturan, bukan dipulihkan otomatis saat layar diputar
+        binding.switchLock.isSaveEnabled = false
+        binding.switchLock.isChecked =
+            LockScreenCard.isEnabled(requireContext()) && LockScreenCard.canPost(requireContext())
         binding.switchLock.setOnCheckedChangeListener { _, checked ->
-            pref.edit().putBoolean("lock_screen", checked).apply()
-            val msg = if (checked) "Kartu medis tampil di layar kunci" else "Kartu medis disembunyikan dari layar kunci"
-            Snackbar.make(binding.root, msg, Snackbar.LENGTH_SHORT).show()
+            if (ignoreSwitch) return@setOnCheckedChangeListener
+            if (checked && LockScreenCard.needsPermission(requireContext())) {
+                notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)   // hasilnya diatur di atas
+            } else {
+                enableLockScreen(checked)
+            }
         }
+    }
+
+    // Mengubah switch dari kode tanpa memicu listener-nya (supaya pesan error tidak tertimpa)
+    private var ignoreSwitch = false
+    private fun setSwitchSilently(checked: Boolean) {
+        val b = _binding ?: return
+        ignoreSwitch = true
+        b.switchLock.isChecked = checked
+        ignoreSwitch = false
+    }
+
+    private fun enableLockScreen(enabled: Boolean) {
+        val b = _binding ?: return
+        val ctx = requireContext()
+        // Notifikasi aplikasi dimatikan di Pengaturan HP: switch tidak bisa dinyalakan
+        if (enabled && !LockScreenCard.canPost(ctx)) {
+            setSwitchSilently(false)
+            Snackbar.make(b.root, "Notifikasi MedAlert dimatikan di Pengaturan HP", Snackbar.LENGTH_LONG).show()
+            return
+        }
+        LockScreenCard.setEnabled(ctx, enabled)
+        val msg = if (enabled) "Kartu medis tampil di layar kunci" else "Kartu medis disembunyikan dari layar kunci"
+        Snackbar.make(b.root, msg, Snackbar.LENGTH_SHORT).show()
     }
 
     // Tampilkan data dari SharedPreferences ke layar
@@ -160,6 +203,7 @@ class MedicalCardFragment : Fragment(R.layout.fragment_medical_card) {
                 bpjsNumber = bpjs
             )
             MedicalProfile.save(ctx, updated)
+            LockScreenCard.refresh(ctx)   // isi kartu di layar kunci ikut diperbarui
             dialog.dismiss()
 
             // Tampilan kartu bisa saja sudah ditutup (pindah tab) saat dialog masih terbuka

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lapisan monochrome ikon aplikasi: ukuran dan posisi sama dengan lapisan depan -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_medalert_logo_mono"
+    android:insetLeft="35dp"
+    android:insetRight="35dp"
+    android:insetTop="27dp"
+    android:insetBottom="27dp" />
