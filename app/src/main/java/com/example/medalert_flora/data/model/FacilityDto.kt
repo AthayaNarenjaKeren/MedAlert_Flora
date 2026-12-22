@@ -8,6 +8,8 @@ data class FacilityDto(
     val name: String,
     val type: String,
     val address: String,
-    @SerializedName("distance_km") val distanceKm: Double,
-    val hours: String
+    @SerializedName("distance_km") val distanceKm: Double,   // kolom lama, tidak dipakai lagi untuk jarak
+    val hours: String,
+    val latitude: Double? = null,     // null = dicari otomatis oleh FacilityLocator
+    val longitude: Double? = null
 )

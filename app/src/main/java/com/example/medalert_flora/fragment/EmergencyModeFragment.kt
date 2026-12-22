@@ -24,11 +24,11 @@ import com.example.medalert_flora.SosShare
 import com.example.medalert_flora.data.api.ApiClient
 import com.example.medalert_flora.data.api.ContactSync
 import com.example.medalert_flora.data.model.ContactDto
-import com.example.medalert_flora.data.model.FacilityDto
+import com.example.medalert_flora.FacilityLocator
 import com.example.medalert_flora.databinding.FragmentEmergencyBinding
 import com.example.medalert_flora.dial
 import com.example.medalert_flora.model.MedicalProfile
-import com.example.medalert_flora.openRoute
+import com.example.medalert_flora.openRouteTo
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -76,7 +76,7 @@ class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
     // Daftar penerima yang sudah dikirimi pada sesi darurat ini, mis. "Ibu (WhatsApp)"
     private val sentTo = mutableListOf<String>()
 
-    private var selectedFacility: FacilityDto? = null
+    private var selectedFacility: FacilityLocator.FacilityWithDistance? = null
 
     // Izin lokasi. Jika ditolak, pesan tetap bisa dibagikan tanpa lokasi.
     private val permissionLauncher = registerForActivityResult(
@@ -126,8 +126,11 @@ class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
             setOnClickListener {
                 val facility = selectedFacility
                 if (facility != null) {
-                    // Nama + alamat supaya aplikasi peta tidak salah memilih cabang
-                    requireContext().openRoute("${facility.name}, ${facility.address}")
+                    // Rute ke koordinat faskes terdekat (cadangan: nama + alamat)
+                    requireContext().openRouteTo(
+                        facility.facility.name, facility.facility.address,
+                        facility.latitude, facility.longitude
+                    )
                 } else {
                     toast("Data fasilitas kesehatan belum tersedia")
                 }
@@ -321,17 +324,23 @@ class EmergencyModeFragment : Fragment(R.layout.fragment_emergency) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val facility = ApiClient.api.getFacilities().firstOrNull()
-                selectedFacility = facility
-                if (facility != null) {
-                    tvName.text = facility.name
-                    tvDistance.text = String.format(Locale("id", "ID"), "%.1f km", facility.distanceKm)
-                    tvHours.text = " · ${facility.hours}"
+                val ctx = requireContext()
+                val all = ApiClient.api.getFacilities()
+                // Faskes terdekat = urutan pertama setelah jarak dihitung dari GPS pengguna
+                val here = FacilityLocator.currentLocation(ctx)
+                val nearest = FacilityLocator.withDistances(ctx, all, here).firstOrNull()
+                if (_binding == null) return@launch
+                selectedFacility = nearest
+                if (nearest != null) {
+                    tvName.text = nearest.facility.name
+                    tvDistance.text = nearest.distanceKm?.let { FacilityLocator.formatDistance(it) } ?: "Jarak belum diketahui"
+                    tvHours.text = " · ${nearest.facility.hours}"
                     btnRoute.isEnabled = true
                 } else {
                     tvName.text = "Belum ada fasilitas kesehatan"
                 }
             } catch (e: Exception) {
+                if (_binding == null) return@launch
                 selectedFacility = null
                 tvName.text = "Gagal memuat fasilitas kesehatan"
             }

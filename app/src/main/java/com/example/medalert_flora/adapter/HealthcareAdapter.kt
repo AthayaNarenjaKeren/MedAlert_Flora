@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import com.example.medalert_flora.databinding.ItemHealthcareBinding
 import com.example.medalert_flora.model.Healthcare
-import com.example.medalert_flora.openRoute
+import com.example.medalert_flora.openRouteTo
 
 // Custom adapter untuk ListView (BaseAdapter + ViewHolder pattern memakai ViewBinding)
 class HealthcareAdapter(
@@ -34,7 +34,10 @@ class HealthcareAdapter(
         binding.tvName.text = item.name
         binding.tvDistance.text = item.distance
         binding.tvHours.text = " · ${item.hours}"
-        binding.btnRoute.setOnClickListener { context.openRoute(item.name) }
+        // Rute langsung ke koordinat faskes (jika ada), bukan sekadar mencari nama
+        binding.btnRoute.setOnClickListener {
+            context.openRouteTo(item.name, item.address, item.latitude, item.longitude)
+        }
         return binding.root
     }
 
